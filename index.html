@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="favicon.png?v=20260826_V600">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bhavya's Command OS — 3D Cyber Productivity Engine</title>
+  <meta name="description" content="3D WebGL Cyber Productivity Operating System. AI Kanban prioritization, Knowledge Vault, Deep Work Focus Timer, and soundscapes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20260826_V600">
+  
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="manifest" href="/manifest.json">
+</head>
+<body>
+  <!-- 3D WebGL Canvas Layer -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Ambient Holographic Overlay -->
+  <div class="cyber-scanlines"></div>
+  <div class="cyber-glow-orb orb-1"></div>
+  <div class="cyber-glow-orb orb-2"></div>
+
+  <!-- Header HUD -->
+  <header class="hub-header">
+    <div class="brand-group">
+      <div class="brand-badge">
+        <img src="logo-3d.png?v=20260826_V600" class="brand-3d-logo-img" alt="Logo" style="margin-right: 8px;">
+        <span class="brand-code">SYS // COMMAND-OS-3D</span>
+      </div>
+      <h1 class="brand-title">BHAVYA'S <span class="accent-text">COMMAND OS</span></h1>
+    </div>
+
+    <div class="header-telemetry">
+      <div class="telemetry-pill">
+        <span class="dim">FPS</span>
+        <span id="stat-fps" class="tele-val">60.0</span>
+      </div>
+      <button class="btn-briefing-pill" onclick="generateMorningBriefing()">
+        <span>🌅 MORNING BRIEFING</span>
+      </button>
+      <button class="btn-sync-pill" onclick="openKeySyncModal()">
+        <span>🔑 API KEYS</span>
+      </button>
+      <a href="https://bhavyas-ai-hub.vercel.app" class="btn-hub-nav">
+        <span>MASTER HUB</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- TOP TELEMETRY STATS BAR -->
+  <section class="top-stats-container">
+    <div class="stat-card">
+      <span class="stat-num text-cyan" id="stat-tasks">0</span>
+      <span class="stat-lbl">TASKS COMPLETED TODAY</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num text-purple" id="stat-focus">0.0h</span>
+      <span class="stat-lbl">DEEP WORK FOCUS</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num text-emerald" id="stat-vault">0</span>
+      <span class="stat-lbl">SAVED KNOWLEDGE ASSETS</span>
+    </div>
+    <div class="stat-card" style="cursor:pointer;" onclick="openStreakModal()">
+      <span class="stat-num" id="stat-streak">1 🔥</span>
+      <span class="stat-lbl">PRODUCTIVITY STREAK</span>
+    </div>
+    <div class="stat-card" style="cursor:pointer;" onclick="generateWeeklyReport()">
+      <span class="stat-num" id="stat-weekly-tasks" style="font-size:18px;">📊</span>
+      <span class="stat-lbl">WEEKLY REPORT</span>
+    </div>
+  </section>
+
+  <!-- MAIN DASHBOARD WORKSPACE -->
+  <main class="dashboard-grid">
+    
+    <!-- COLUMN 1: AI TASK MANAGER & KANBAN -->
+    <section class="cyber-card tasks-panel">
+      <div class="card-glass-header">
+        <div class="header-left">
+          <span class="icon-chip">🎯</span>
+          <span class="card-label">AI TASK KANBAN MATRIX</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-ai-auto" onclick="aiAutoPrioritizeTasks()">
+            <span>⚡ AI PRIORITIZE</span>
+          </button>
+          <button class="btn-ai-auto" onclick="toggleFocusModeHUD()" style="border-color:#10b981; color:#10b981;">
+            <span>🎯 DEEP FOCUS</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="task-add-box">
+        <input type="text" id="task-input" placeholder="Natural Brain Dump (e.g. Finish derivation tomorrow 4pm urgent 45m)..." onkeydown="if(event.key==='Enter') addTask()" />
+        <button class="btn-cyber-add" onclick="addTask()">+ ADD</button>
+      </div>
+
+      <div class="kanban-board">
+        <div class="kanban-col">
+          <div class="col-head head-do">🔥 DO FIRST (URGENT)</div>
+          <div id="col-do" class="task-list"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="col-head head-schedule">📅 SCHEDULED</div>
+          <div id="col-schedule" class="task-list"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="col-head head-done">✅ COMPLETED</div>
+          <div id="col-done" class="task-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 2: KNOWLEDGE VAULT & SNIPPET SAVER -->
+    <section class="cyber-card vault-panel">
+      <div class="card-glass-header">
+        <div class="header-left">
+          <span class="icon-chip">🧠</span>
+          <span class="card-label">KNOWLEDGE &amp; CODE VAULT</span>
+        </div>
+        <span class="status-indicator">DATABASE ACTIVE</span>
+      </div>
+
+      <div class="vault-add-box">
+        <input type="text" id="vault-title" placeholder="Title / Topic (e.g. Pyodide WASM Fix)..." />
+        <select id="vault-tag">
+          <option value="code">💻 Code Snippet</option>
+          <option value="research">📑 AI Research / Dossier</option>
+          <option value="notes">📝 Project Note</option>
+        </select>
+        <textarea id="vault-content" placeholder="Paste code snippet, prompt, or architectural note..."></textarea>
+        <button class="btn-cyber-primary" onclick="saveToVault()">
+          <span>💾 SAVE TO KNOWLEDGE VAULT</span>
+        </button>
+      </div>
+
+      <div class="vault-search">
+        <input type="text" id="vault-search-input" placeholder="🔍 Search saved items..." oninput="filterVault()" />
+      </div>
+
+      <div id="vault-items-list" class="vault-items-list"></div>
+    </section>
+
+    <!-- COLUMN 3: DEEP WORK TIMER & AMBIENT SOUNDS -->
+    <section class="cyber-card focus-panel">
+      <div class="card-glass-header">
+        <div class="header-left">
+          <span class="icon-chip">⏱️</span>
+          <span class="card-label">DEEP WORK FOCUS HUD</span>
+        </div>
+        <span class="status-indicator" id="timer-status">SESSION: WORK</span>
+      </div>
+
+      <div class="timer-display-box">
+        <div class="timer-time" id="timer-time">25:00</div>
+        <div class="timer-controls">
+          <button class="btn-cyber-timer" id="btn-start" onclick="toggleTimer()">▶ START FOCUS</button>
+          <button class="btn-cyber-reset" onclick="resetTimer()">🔄 RESET</button>
+        </div>
+      </div>
+
+      <div class="ambient-box">
+        <div class="ambient-label">🎧 FOCUS SOUNDSCAPES GENERATOR</div>
+        <div class="sound-buttons">
+          <button class="btn-sound" onclick="toggleAmbientSound('rain')">🌧️ Cyber Rain</button>
+          <button class="btn-sound" onclick="toggleAmbientSound('lofi')">🎵 Lo-Fi Drone</button>
+          <button class="btn-sound" onclick="toggleAmbientSound('space')">🌌 Space White Noise</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MORNING BRIEFING MODAL -->
+  <div id="briefing-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🌅 AI Daily Morning Briefing</h3>
+        <button class="modal-close" onclick="closeBriefingModal()">✕</button>
+      </div>
+      <div id="briefing-content" class="briefing-body">
+        Generating your personalized morning action plan...
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY SYNC MODAL -->
+  <div id="key-sync-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔑 Universal API Key Synchronization</h3>
+        <button class="modal-close" onclick="closeKeySyncModal()">✕</button>
+      </div>
+      <p class="modal-desc">Keys entered here are securely saved in your browser and automatically synchronized across all Bhavya AI apps!</p>
+      
+      <div class="keys-form">
+        <div class="key-field">
+          <label>Gemini API Key:</label>
+          <input type="password" id="sync-gemini" placeholder="AIzaSy..." />
+        </div>
+        <div class="key-field">
+          <label>Groq API Key:</label>
+          <input type="password" id="sync-groq" placeholder="gsk_..." />
+        </div>
+        <div class="key-field">
+          <label>OpenRouter API Key:</label>
+          <input type="password" id="sync-openrouter" placeholder="sk-or-..." />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-save-keys" onclick="saveKeySync()">💾 Save &amp; Sync Across All Apps</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STREAK MODAL -->
+  <div id="streak-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔥 Productivity Habit Streaks</h3>
+        <button class="modal-close" onclick="document.getElementById('streak-modal').classList.add('hidden')">✕</button>
+      </div>
+      <div id="streak-content" style="padding:16px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div style="background:rgba(0,240,255,0.05);border:1px solid rgba(0,240,255,0.2);border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:28px;" id="streak-tasks-emoji">🔥</div>
+            <div style="font-size:22px;font-weight:700;color:#00f0ff;" id="streak-tasks-count">0</div>
+            <div style="font-size:11px;color:#8899b5;">Task Completion Streak</div>
+          </div>
+          <div style="background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:28px;" id="streak-focus-emoji">⏱️</div>
+            <div style="font-size:22px;font-weight:700;color:#a855f7;" id="streak-focus-count">0</div>
+            <div style="font-size:11px;color:#8899b5;">Deep Work Sessions Streak</div>
+          </div>
+        </div>
+        <div id="streak-weekly-chart" style="background:rgba(255,255,255,0.03);border-radius:8px;padding:12px;">
+          <div style="font-size:11px;color:#8899b5;margin-bottom:8px;">LAST 7 DAYS</div>
+          <div id="streak-bar-chart" style="display:flex;gap:6px;align-items:flex-end;height:60px;"></div>
+          <div id="streak-day-labels" style="display:flex;gap:6px;margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY REPORT MODAL -->
+  <div id="weekly-report-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:600px;">
+      <div class="modal-header">
+        <h3>📊 Weekly Productivity Report</h3>
+        <button class="modal-close" onclick="document.getElementById('weekly-report-modal').classList.add('hidden')">✕</button>
+      </div>
+      <div id="weekly-report-content" style="padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:#e2e8f0;white-space:pre-wrap;max-height:480px;overflow-y:auto;"></div>
+      <div class="modal-actions" style="padding:12px 16px;border-top:1px solid rgba(255,255,255,0.08);">
+        <button class="btn-save-keys" onclick="downloadWeeklyReport()">💾 Download Report.md</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=20260826_V600"></script>
+  <script src="/omni-palette.js?v=20260826_V600"></script>
+  <script src="command-os-workstation.js" defer></script>
+</body>
+</html>
