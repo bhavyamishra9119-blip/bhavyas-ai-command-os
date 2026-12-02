@@ -580,7 +580,7 @@ async function aiAutoPrioritizeTasks() {
       const taskList = tasks.map(t => ({ id: t.id, text: t.text }));
       const prompt = `Analyze these user tasks and categorize each into an Eisenhower Matrix. Return strictly valid JSON array of objects with keys: "id" (number), "status" ("do" for urgent/high-impact, "schedule" for important planning, or "done" if completed), "priority" ("P0", "P1", "P2", "P3"), "energy" ("High Focus", "Medium", "Low Energy"), "estMinutes" (number like 15, 30, 60). Tasks:\n${JSON.stringify(taskList)}`;
       
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
