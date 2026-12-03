@@ -359,8 +359,7 @@
 
           case 'tutor':
             print('Opening Coding Tutor with code snippet...', '#34d399');
-            const codeUrl = 'https://ai-coding-tutor.vercel.app#code=' + encodeURIComponent(args || '// Code from Command OS CLI
-console.log("Hello from Command OS");') + '&lang=javascript';
+            const codeUrl = 'https://ai-coding-tutor.vercel.app#code=' + encodeURIComponent(args || '// Code from Command OS CLI\nconsole.log("Hello from Command OS");') + '&lang=javascript';
             spawnAppWindow(APPS.find(a => a.id === 'tutor'), codeUrl);
             break;
 
